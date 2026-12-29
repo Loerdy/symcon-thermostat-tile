@@ -6,7 +6,7 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 
 ![Kachel mit digitaler Anzeige, Ventilzustand und Solltemperatur](imgs/kachel.png)
 
-![Maximierte Kachel mit Modus, Zeitprofil, Schnellwahl und Details](imgs/maximiert.png)
+![Maximierte Kachel mit Modus, Zeitprofil, Schnellwahl, Details und Wochenplan](imgs/maximiert.png)
 
 *Vorschau aus dem Browser mit Beispielwerten.*
 
@@ -17,7 +17,13 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 - Solltemperatur in Schritten von 0,5 °C ändern
 - Maximierte Kachel: Automatik/Manuell, Zeitprofil 1 bis 3, Komfort, Absenken und Fensterstatus
 
-Das Zeitprofil lässt sich nur im Automatikbetrieb wählen. Die Schaltzeiten der Profile werden weiterhin in Homematic eingestellt.
+Das Zeitprofil lässt sich nur im Automatikbetrieb wählen.
+
+### Wochenplan
+
+Die maximierte Kachel zeigt den Wochenplan des aktiven Zeitprofils. Ein Tipp auf einen Tag zeigt dessen Schaltzeiten. Geändert werden sie weiterhin in der Heizgruppe.
+
+Voraussetzung ist eine Heizgruppe aus der [Homematic Erweiterung](https://github.com/Nall-chan/HomematicExtended). Dort muss in der Instanz „Wochenprogramm als Ereignis anlegen“ aktiviert sein. Die Heizgruppe legt dann ein Ereignis und zwei Variablen an. Ohne diese Einstellung blendet die Kachel den Wochenplan aus.
 
 ## Voraussetzungen
 

@@ -10,6 +10,15 @@ $payload = [
     'configured' => true, 'name' => 'Wohnzimmer', 'actual' => 22.8, 'setpoint' => 21.0, 'humidity' => 44,
     'valve'      => false, 'valveSince' => time() - 5400, 'mode' => 0, 'profile' => 1, 'comfort' => 22.0,
     'lowering'   => 17.5, 'window' => false, 'holidayEnd' => null,
+    'schedule'   => [
+        ...array_fill(0, 5, [
+            ['start' => 0, 'temp' => 18.0], ['start' => 270, 'temp' => 23.0], ['start' => 390, 'temp' => 21.0],
+            ['start' => 960, 'temp' => 22.0], ['start' => 1200, 'temp' => 18.0]
+        ]),
+        ...array_fill(0, 2, [
+            ['start' => 0, 'temp' => 18.0], ['start' => 420, 'temp' => 23.0], ['start' => 1020, 'temp' => 21.0], ['start' => 1200, 'temp' => 18.0]
+        ])
+    ],
     'can'        => ['setpoint' => true, 'mode' => true, 'profile' => true, 'comfort' => true, 'lowering' => true]
 ];
 
@@ -17,6 +26,9 @@ if (isset($_GET['frame'])) {
     $dark = isset($_GET['dark']);
     if (isset($_GET['open'])) {
         $payload = array_merge($payload, ['actual' => 20.3, 'valve' => true, 'window' => true]);
+    }
+    if (isset($_GET['noschedule'])) {
+        $payload['schedule'] = null;
     }
     if (isset($_GET['manual'])) {
         $payload['mode'] = 1;

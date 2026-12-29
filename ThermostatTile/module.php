@@ -9,6 +9,13 @@ class ThermostatTile extends IPSModuleStrict
     private const float SETPOINT_MAX = 30.0;
     private const float SETPOINT_STEP = 0.5;
 
+    // Die Heizgruppe baut ihren Wochenplan Punkt für Punkt neu auf, die Kachel wird erst danach aktualisiert
+    private const int SCHEDULE_DELAY = 500;
+    private const array SCHEDULE_MESSAGES = [
+        EM_ADDSCHEDULEACTION, EM_CHANGESCHEDULEACTION,
+        EM_ADDSCHEDULEGROUPPOINT, EM_REMOVESCHEDULEGROUPPOINT, EM_CHANGESCHEDULEGROUPPOINT
+    ];
+
     public function Create(): void
     {
         //Never delete this line!
@@ -21,6 +28,8 @@ class ThermostatTile extends IPSModuleStrict
         $this->RegisterPropertyInteger('WindowID2', 1);
         // Leer bedeutet: Name der Instanz
         $this->RegisterPropertyString('DisplayName', '');
+
+        $this->RegisterTimer('UpdateSchedule', 0, 'IPS_RequestAction($_IPS[\'TARGET\'], "UpdateSchedule", true);');
 
         // Zeigt die Kachel auch maximiert über das HTML-SDK an (ab Symcon 9.1)
         $this->SetVisualizationType(INSTANCE_VISUALIZATION_TYPE_HTML_FULLSCREEN);
@@ -58,14 +67,22 @@ class ThermostatTile extends IPSModuleStrict
                 $this->RegisterMessages();
                 $this->CheckObjects();
                 break;
-            case VM_DELETE:
             case OM_CHILDADDED:
+                // Ein neues Ereignis erhält seinen Ident erst nach dem Anlegen
+                $this->SetTimerInterval('UpdateSchedule', self::SCHEDULE_DELAY);
+                $this->RegisterMessages();
+                break;
+            case VM_DELETE:
+            case EM_DELETE:
                 $this->RegisterMessages();
                 break;
             case VM_UPDATE:
             case OM_CHANGENAME:
                 break;
             default:
+                if (in_array($Message, self::SCHEDULE_MESSAGES, true)) {
+                    $this->SetTimerInterval('UpdateSchedule', self::SCHEDULE_DELAY);
+                }
                 return;
         }
 
@@ -97,6 +114,12 @@ class ThermostatTile extends IPSModuleStrict
                 }
                 // Die Variablen kennen nur den Wert 0 = "Ausführen"
                 $this->Switch($Ident === 'Comfort' ? 'comfortMode' : 'loweringMode', 0);
+                break;
+            case 'UpdateSchedule':
+                // Aufruf durch den Timer
+                $this->SetTimerInterval('UpdateSchedule', 0);
+                $this->RegisterMessages();
+                $this->UpdateVisualizationValue($this->GetPayload());
                 break;
             default:
                 throw new InvalidArgumentException('Invalid ident');
@@ -167,6 +190,7 @@ class ThermostatTile extends IPSModuleStrict
             'lowering'   => $values['lowering'],
             'window'     => $this->GetWindowState($values),
             'holidayEnd' => $values['holidayEnd'],
+            'schedule'   => $this->GetSchedule(),
             'can'        => [
                 'setpoint' => $this->CanSwitch($variables['setpoint']),
                 'mode'     => $this->CanSwitch($variables['mode']),
@@ -191,6 +215,53 @@ class ThermostatTile extends IPSModuleStrict
             return true;
         }
         return $states === [] || in_array(null, $states, true) ? null : false;
+    }
+
+    /** Schaltpunkte je Wochentag ab Montag aus dem Wochenplan der Heizgruppe. null, wenn es keinen gibt. */
+    private function GetSchedule(): ?array
+    {
+        $eventID = $this->FindSchedule();
+        if ($eventID === 0) {
+            return null;
+        }
+        $event = IPS_GetEvent($eventID);
+
+        $temperatures = [];
+        foreach ($event['ScheduleActions'] as $action) {
+            // Die Temperatur steht nur im Namen der Aktion, z. B. "21.0 °C"
+            if (preg_match('/^\d+(?:[.,]\d+)?/', $action['Name'], $match) === 1) {
+                $temperatures[$action['ID']] = (float) str_replace(',', '.', $match[0]);
+            }
+        }
+
+        $days = array_fill(0, 7, []);
+        foreach ($event['ScheduleGroups'] as $group) {
+            $points = [];
+            foreach ($group['Points'] as $point) {
+                $points[] = [
+                    'start' => $point['Start']['Hour'] * 60 + $point['Start']['Minute'],
+                    'temp'  => $temperatures[$point['ActionID']] ?? null
+                ];
+            }
+            usort($points, fn (array $a, array $b): int => $a['start'] <=> $b['start']);
+            for ($day = 0; $day < 7; $day++) {
+                if (($group['Days'] & (1 << $day)) !== 0) {
+                    $days[$day] = $points;
+                }
+            }
+        }
+        return array_filter($days) === [] ? null : $days;
+    }
+
+    /** Wochenplan der „Homematic Erweiterung“, nur vorhanden mit „Wochenprogramm als Ereignis anlegen“. */
+    private function FindSchedule(): int
+    {
+        $thermostat = $this->ReadPropertyInteger('ThermostatID');
+        if (!IPS_InstanceExists($thermostat)) {
+            return 0;
+        }
+        $id = @IPS_GetObjectIDByIdent('WEEK_PROFIL', $thermostat);
+        return $id !== false && IPS_EventExists($id) && IPS_GetEvent($id)['EventType'] === EVENTTYPE_SCHEDULE ? $id : 0;
     }
 
     /** Ordnet den Werten der Nutzlast die ID ihrer Variable zu, 0 = nicht vorhanden. */
@@ -262,6 +333,12 @@ class ThermostatTile extends IPSModuleStrict
         foreach (array_filter($this->GetVariables()) as $id) {
             $this->RegisterMessage($id, VM_UPDATE);
             $this->RegisterMessage($id, VM_DELETE);
+        }
+        $schedule = $this->FindSchedule();
+        if ($schedule !== 0) {
+            foreach ([EM_DELETE, ...self::SCHEDULE_MESSAGES] as $message) {
+                $this->RegisterMessage($schedule, $message);
+            }
         }
     }
 

@@ -10,5 +10,6 @@
 - Solltemperatur in der Kachel in Schritten von 0,5 °C ändern
 - Modus, Komfort und Absenken in der maximierten Kachel bedienen
 - Zeitprofil 1 bis 3 in der maximierten Kachel auswählen
+- Wochenplan des aktiven Zeitprofils in der maximierten Kachel anzeigen
 - Fensterstatus aus einer oder zwei eigenen Variablen, mit Symbol in der digitalen Anzeige
 - Eigener Anzeigename, ohne Eingabe gilt der Name der Instanz
