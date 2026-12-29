@@ -7,3 +7,4 @@
 - Grundgerüst der Library und des Moduls „ThermostatTile“
 - Gestaltung der normalen und der maximierten Kachel
 - Anzeige der Werte aus den ausgewählten Objekten, Änderungen erscheinen sofort in der Kachel
+- Solltemperatur in der Kachel in Schritten von 0,5 °C ändern

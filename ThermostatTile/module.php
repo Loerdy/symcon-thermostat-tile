@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 class ThermostatTile extends IPSModuleStrict
 {
+    // Muss zu MIN, MAX und STEP in module.html passen
+    private const float SETPOINT_MIN = 5.0;
+    private const float SETPOINT_MAX = 30.0;
+    private const float SETPOINT_STEP = 0.5;
+
     public function Create(): void
     {
         //Never delete this line!
@@ -64,11 +69,48 @@ class ThermostatTile extends IPSModuleStrict
         $this->UpdateVisualizationValue($this->GetPayload());
     }
 
+    public function RequestAction(string $Ident, mixed $Value): void
+    {
+        switch ($Ident) {
+            case 'SetPoint':
+                $this->SetTargetTemperature($Value);
+                break;
+            default:
+                throw new InvalidArgumentException('Invalid ident');
+        }
+    }
+
     public function GetVisualizationTile(): string
     {
         // handleMessage erwartet JSON als String, daher wird die fertige Nutzlast noch einmal kodiert
         return file_get_contents(__DIR__ . '/module.html')
             . '<script>handleMessage(' . json_encode($this->GetPayload(), JSON_THROW_ON_ERROR | JSON_HEX_TAG) . ');</script>';
+    }
+
+    private function SetTargetTemperature(mixed $value): void
+    {
+        // Ganze Grad kommen aus der Kachel als Integer an
+        if (!is_int($value) && !is_float($value)) {
+            throw new InvalidArgumentException('Invalid type for SetPoint');
+        }
+        $value = (float) $value;
+        if (!($value >= self::SETPOINT_MIN && $value <= self::SETPOINT_MAX) || fmod($value, self::SETPOINT_STEP) !== 0.0) {
+            throw new InvalidArgumentException('Invalid value for SetPoint');
+        }
+
+        $variableID = $this->GetVariables()['setpoint'];
+        if (!$this->CanSwitch($variableID)) {
+            throw new RuntimeException('The target temperature cannot be switched');
+        }
+
+        // Die Kachel wird erst aktualisiert, wenn Homematic den Wert zurückmeldet
+        $success = RequestAction($variableID, $value);
+        $this->SendDebug('SetPoint', sprintf('%.1f: %s', $value, $success ? 'sent' : 'failed'), 0);
+    }
+
+    private function CanSwitch(int $variableID): bool
+    {
+        return $variableID !== 0 && HasAction($variableID);
     }
 
     /** Aufbau der Nutzlast: siehe Kommentar in module.html. */
@@ -100,8 +142,8 @@ class ThermostatTile extends IPSModuleStrict
                 default => null
             },
             'holidayEnd' => $values['holidayEnd'],
-            // Die Bedienung ist noch nicht umgesetzt
-            'can'        => ['setpoint' => false, 'mode' => false, 'comfort' => false, 'lowering' => false, 'boost' => false]
+            // Modus, Schnellwahl und Boost sind noch nicht umgesetzt
+            'can'        => ['setpoint' => $this->CanSwitch($variables['setpoint']), 'mode' => false, 'comfort' => false, 'lowering' => false, 'boost' => false]
         ], JSON_THROW_ON_ERROR);
     }
 
