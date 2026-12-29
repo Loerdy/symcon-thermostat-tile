@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-29
+
+Erste veröffentlichte Version.
+
 ### Hinzugefügt
 
 - Grundgerüst der Library und des Moduls „ThermostatTile“
