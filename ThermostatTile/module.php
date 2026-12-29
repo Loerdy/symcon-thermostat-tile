@@ -84,6 +84,12 @@ class ThermostatTile extends IPSModuleStrict
                 }
                 $this->Switch('mode', $Value);
                 break;
+            case 'Profile':
+                if (!in_array($Value, [1, 2, 3], true)) {
+                    throw new InvalidArgumentException('Invalid value for Profile');
+                }
+                $this->Switch('profile', $Value);
+                break;
             case 'Comfort':
             case 'Lowering':
                 if ($Value !== true) {
@@ -164,6 +170,7 @@ class ThermostatTile extends IPSModuleStrict
             'can'        => [
                 'setpoint' => $this->CanSwitch($variables['setpoint']),
                 'mode'     => $this->CanSwitch($variables['mode']),
+                'profile'  => $this->CanSwitch($variables['profile']),
                 'comfort'  => $this->CanSwitch($variables['comfortMode']),
                 'lowering' => $this->CanSwitch($variables['loweringMode'])
             ]

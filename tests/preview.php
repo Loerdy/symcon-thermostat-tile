@@ -10,13 +10,16 @@ $payload = [
     'configured' => true, 'name' => 'Wohnzimmer', 'actual' => 22.8, 'setpoint' => 21.0, 'humidity' => 44,
     'valve'      => false, 'valveSince' => time() - 5400, 'mode' => 0, 'profile' => 1, 'comfort' => 22.0,
     'lowering'   => 17.5, 'window' => false, 'holidayEnd' => null,
-    'can'        => ['setpoint' => true, 'mode' => true, 'comfort' => true, 'lowering' => true]
+    'can'        => ['setpoint' => true, 'mode' => true, 'profile' => true, 'comfort' => true, 'lowering' => true]
 ];
 
 if (isset($_GET['frame'])) {
     $dark = isset($_GET['dark']);
     if (isset($_GET['open'])) {
         $payload = array_merge($payload, ['actual' => 20.3, 'valve' => true, 'window' => true]);
+    }
+    if (isset($_GET['manual'])) {
+        $payload['mode'] = 1;
     }
     if (isset($_GET['empty'])) {
         $payload = ['configured' => false];
@@ -28,7 +31,7 @@ if (isset($_GET['frame'])) {
         . '}body{margin:var(--margin-top) 0 0;background:var(--card-color);font-family:Poppins,sans-serif}</style><body><script>'
         . 'const texts=' . json_encode($texts, $flags) . ';function translate(t){return texts[t]??t}'
         . 'let mock=' . json_encode($payload, $flags) . ';'
-        . 'function requestAction(i,v){console.log(i,v);if(i==="SetPoint"){mock.setpoint=v}if(i==="Mode"){mock.mode=v}'
+        . 'function requestAction(i,v){console.log(i,v);if(i==="SetPoint"){mock.setpoint=v}if(i==="Mode"){mock.mode=v}if(i==="Profile"){mock.profile=v}'
         . 'if(i==="Comfort"){mock.setpoint=mock.comfort}if(i==="Lowering"){mock.setpoint=mock.lowering}'
         . 'mock.valve=mock.setpoint>mock.actual;setTimeout(()=>handleMessage(JSON.stringify(mock)),500)}</script>'
         . file_get_contents($module . '/module.html')

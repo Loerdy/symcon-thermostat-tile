@@ -14,9 +14,9 @@
     lowering     float|null   Absenktemperatur
     window       bool|null    true = mindestens ein Fenster offen
     holidayEnd   int|null     Unix-Zeitstempel, nur bei Modus 2
-    can          object       bedienbar: setpoint, mode, comfort, lowering (jeweils bool)
+    can          object       bedienbar: setpoint, mode, profile, comfort, lowering (jeweils bool)
 
-    Aktionen an RequestAction: SetPoint (float), Mode (int 0/1), Comfort (true), Lowering (true)
+    Aktionen an RequestAction: SetPoint (float), Mode (int 0/1), Profile (int 1-3), Comfort (true), Lowering (true)
 -->
 <style>
     body { margin-left: 0; margin-right: 0; }
@@ -133,6 +133,9 @@
         <section id="modeSection"><h2>Mode</h2><div class="buttons">
             <button type="button" id="auto">Auto</button><button type="button" id="manual">Manual</button>
         </div></section>
+        <section id="profileSection"><h2>Time profile</h2><div class="buttons">
+            <button type="button" id="profile1">1</button><button type="button" id="profile2">2</button><button type="button" id="profile3">3</button>
+        </div></section>
         <section id="quickSection"><h2>Quick selection</h2><div class="buttons">
             <button type="button" id="comfort"></button><button type="button" id="lowering"></button>
         </div></section>
@@ -151,6 +154,7 @@
     const ICON_CLOSED = 'M5 12h14M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18';
     const ICON_WINDOW_OPEN = 'M7 6h10v11H7zM7 6L2 3v18l5-4M17 6l5-3v18l-5-4';
     const ICON_WINDOW_CLOSED = 'M4 3h16v18H4zM12 3v18M4 12h16';
+    const PROFILES = [1, 2, 3];
     const el = id => document.getElementById(id);
     const has = value => value !== null && value !== undefined;
     const locale = (document.documentElement.lang || navigator.language).replace('_', '-');
@@ -234,6 +238,13 @@
             el(id).setAttribute('aria-pressed', data.mode === value);
             el(id).disabled = !can.mode;
         });
+        el('profileSection').hidden = !can.profile;
+        PROFILES.forEach(profile => {
+            const button = el('profile' + profile);
+            button.setAttribute('aria-label', translate('Time profile') + ' ' + profile);
+            button.setAttribute('aria-pressed', data.profile === profile);
+            button.disabled = has(data.mode) && data.mode !== 0; // Zeitprofile wirken nur im Automatikbetrieb
+        });
         for (const [id, caption] of [['comfort', 'Comfort'], ['lowering', 'Lowering']]) {
             el(id).hidden = !can[id];
             el(id).textContent = translate(caption) + (has(data[id]) ? ' ' + temperature(data[id]) : '');
@@ -242,7 +253,7 @@
 
         const details = [
             ['Humidity', has(data.humidity) ? data.humidity + ' %' : null],
-            ['Time profile', data.profile],
+            ['Time profile', can.profile ? null : data.profile],
             ['Window', has(data.window) ? translate(data.window ? 'open' : 'closed') : null],
             ['Holiday until', data.mode === 2 && data.holidayEnd ? dateTime(data.holidayEnd) : null]
         ].filter(entry => has(entry[1]));
@@ -286,6 +297,7 @@
     el('plus').onclick = () => change(STEP);
     el('auto').onclick = () => send('Mode', 0);
     el('manual').onclick = () => send('Mode', 1);
+    PROFILES.forEach(profile => { el('profile' + profile).onclick = () => send('Profile', profile); });
     el('comfort').onclick = () => send('Comfort', true);
     el('lowering').onclick = () => send('Lowering', true);
 })();

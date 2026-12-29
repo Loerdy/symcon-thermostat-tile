@@ -6,7 +6,7 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 
 ![Kachel mit digitaler Anzeige, Ventilzustand und Solltemperatur](imgs/kachel.png)
 
-![Maximierte Kachel mit Modus, Schnellwahl und Details](imgs/maximiert.png)
+![Maximierte Kachel mit Modus, Zeitprofil, Schnellwahl und Details](imgs/maximiert.png)
 
 *Vorschau aus dem Browser mit Beispielwerten.*
 
@@ -15,7 +15,9 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 - Ist- und Solltemperatur, Luftfeuchte und Modus
 - Ventil offen oder geschlossen, mit Zeitpunkt der letzten Änderung
 - Solltemperatur in Schritten von 0,5 °C ändern
-- Maximierte Kachel: Automatik/Manuell, Komfort, Absenken, Zeitprofil und Fensterstatus
+- Maximierte Kachel: Automatik/Manuell, Zeitprofil 1 bis 3, Komfort, Absenken und Fensterstatus
+
+Das Zeitprofil lässt sich nur im Automatikbetrieb wählen. Die Schaltzeiten der Profile werden weiterhin in Homematic eingestellt.
 
 ## Voraussetzungen
 
