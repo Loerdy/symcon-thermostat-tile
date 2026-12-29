@@ -1,0 +1,15 @@
+{
+    "id": "{28150865-79E1-249D-B7FA-19F444C4CE9B}",
+    "name": "ThermostatTile",
+    "type": 3,
+    "vendor": "",
+    "aliases": [
+        "Thermostat Kachel",
+        "Thermostat Tile"
+    ],
+    "url": "https://github.com/Loerdy/symcon-thermostat-tile/blob/main/README.md",
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "THTILE"
+}

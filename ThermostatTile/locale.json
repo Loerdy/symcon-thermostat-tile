@@ -1,0 +1,35 @@
+{
+    "translations": {
+        "de": {
+            "Heating group or wall thermostat": "Heizgruppe oder Wandthermostat",
+            "Valve state (STATE of the switching output)": "Ventilzustand (STATE des Schaltausgangs)",
+            "Wall thermostat for boost and window state (optional)": "Wandthermostat für Boost und Fensterstatus (optional)",
+            "Please select a thermostat in the instance.": "Bitte in der Instanz ein Thermostat auswählen.",
+            "Actual": "Ist",
+            "Target": "Soll",
+            "Lower target temperature": "Solltemperatur senken",
+            "Raise target temperature": "Solltemperatur erhöhen",
+            "Valve open": "Ventil offen",
+            "Valve closed": "Ventil geschlossen",
+            "Valve unknown": "Ventil unbekannt",
+            "since": "seit",
+            "Auto": "Auto",
+            "Manual": "Manuell",
+            "Holiday": "Urlaub",
+            "Mode": "Modus",
+            "Quick selection": "Schnellwahl",
+            "Comfort": "Komfort",
+            "Lowering": "Absenken",
+            "Boost": "Boost",
+            "Details": "Details",
+            "Humidity": "Luftfeuchte",
+            "Time profile": "Zeitprofil",
+            "Window": "Fenster",
+            "open": "offen",
+            "closed": "geschlossen",
+            "Holiday until": "Urlaub bis",
+            "Off": "Aus",
+            "On": "An"
+        }
+    }
+}

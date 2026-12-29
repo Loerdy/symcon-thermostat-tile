@@ -1,0 +1,12 @@
+{
+    "id": "{1DE03CAB-8BC7-460F-2862-33AADE4EFA7C}",
+    "author": "Loerdy",
+    "name": "Thermostat Tile",
+    "url": "https://github.com/Loerdy/symcon-thermostat-tile",
+    "compatibility": {
+        "version": "9.1"
+    },
+    "version": "0.1",
+    "build": 0,
+    "date": 0
+}

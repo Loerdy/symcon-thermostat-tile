@@ -1,0 +1,22 @@
+{
+    "elements": [
+        {
+            "type": "SelectInstance",
+            "name": "ThermostatID",
+            "caption": "Heating group or wall thermostat"
+        },
+        {
+            "type": "SelectVariable",
+            "name": "ValveID",
+            "caption": "Valve state (STATE of the switching output)",
+            "validVariableTypes": [0]
+        },
+        {
+            "type": "SelectInstance",
+            "name": "DeviceID",
+            "caption": "Wall thermostat for boost and window state (optional)"
+        }
+    ],
+    "actions": [],
+    "status": []
+}
