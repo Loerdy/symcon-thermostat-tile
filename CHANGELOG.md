@@ -8,3 +8,5 @@
 - Gestaltung der normalen und der maximierten Kachel
 - Anzeige der Werte aus den ausgewählten Objekten, Änderungen erscheinen sofort in der Kachel
 - Solltemperatur in der Kachel in Schritten von 0,5 °C ändern
+- Modus, Komfort, Absenken und Boost in der maximierten Kachel bedienen
+- Eigene Variable für den Fensterstatus auswählen

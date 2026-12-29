@@ -2,7 +2,7 @@
 
 Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang (HmIP-BWTH). Sie zeigt die Temperatur und ob das Heizungsventil geöffnet ist.
 
-> **In Entwicklung:** Die Kachel zeigt die Werte aus Symcon an und ändert die Solltemperatur. Modus, Schnellwahl und Boost sind noch nicht bedienbar.
+> **In Entwicklung:** Es gibt noch keine veröffentlichte Version.
 
 ![Kachel mit digitaler Anzeige, Ventilzustand und Solltemperatur](imgs/kachel.png)
 
@@ -10,7 +10,7 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 
 *Vorschau aus dem Browser mit Beispielwerten.*
 
-## Geplanter Funktionsumfang
+## Funktionsumfang
 
 - Ist- und Solltemperatur, Luftfeuchte und Modus
 - Ventil offen oder geschlossen, mit Zeitpunkt der letzten Änderung
@@ -28,7 +28,8 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 | --- | --- |
 | Heizgruppe oder Wandthermostat | Liefert Temperaturen, Luftfeuchte und Modus |
 | Ventilzustand | Boolean-Variable `STATE` des Schaltausgangs. An bedeutet offen (stromlos geschlossene Stellantriebe). |
-| Wandthermostat für Boost und Fensterstatus | Optional, wenn oben eine Heizgruppe gewählt ist |
+| Wandthermostat für Boost | Optional, wenn oben eine Heizgruppe gewählt ist |
+| Fensterstatus | Optional. Boolean- oder Integer-Variable, `false` oder 0 bedeutet geschlossen, jeder andere Wert offen. Erscheint in der maximierten Kachel. |
 
 Angezeigt wird der Zustand des Schaltausgangs. Der Stellantrieb am Ventil folgt mit Verzögerung.
 

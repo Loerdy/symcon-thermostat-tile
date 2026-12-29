@@ -18,6 +18,7 @@ class ThermostatTile extends IPSModuleStrict
         $this->RegisterPropertyInteger('ThermostatID', 1);
         $this->RegisterPropertyInteger('ValveID', 1);
         $this->RegisterPropertyInteger('DeviceID', 1);
+        $this->RegisterPropertyInteger('WindowID', 1);
 
         // Zeigt die Kachel auch maximiert über das HTML-SDK an (ab Symcon 9.1)
         $this->SetVisualizationType(INSTANCE_VISUALIZATION_TYPE_HTML_FULLSCREEN);
@@ -31,7 +32,7 @@ class ThermostatTile extends IPSModuleStrict
         foreach ($this->GetReferenceList() as $id) {
             $this->UnregisterReference($id);
         }
-        foreach (['ThermostatID', 'ValveID', 'DeviceID'] as $property) {
+        foreach (['ThermostatID', 'ValveID', 'DeviceID', 'WindowID'] as $property) {
             $id = $this->ReadPropertyInteger($property);
             if ($id > 1) {
                 $this->RegisterReference($id);
@@ -75,6 +76,26 @@ class ThermostatTile extends IPSModuleStrict
             case 'SetPoint':
                 $this->SetTargetTemperature($Value);
                 break;
+            case 'Mode':
+                if (!in_array($Value, [0, 1], true)) {
+                    throw new InvalidArgumentException('Invalid value for Mode');
+                }
+                $this->Switch('mode', $Value);
+                break;
+            case 'Comfort':
+            case 'Lowering':
+                if ($Value !== true) {
+                    throw new InvalidArgumentException('Invalid value for ' . $Ident);
+                }
+                // Die Variablen kennen nur den Wert 0 = "Ausführen"
+                $this->Switch($Ident === 'Comfort' ? 'comfortMode' : 'loweringMode', 0);
+                break;
+            case 'Boost':
+                if (!is_bool($Value)) {
+                    throw new InvalidArgumentException('Invalid value for Boost');
+                }
+                $this->Switch('boost', $Value);
+                break;
             default:
                 throw new InvalidArgumentException('Invalid ident');
         }
@@ -98,14 +119,20 @@ class ThermostatTile extends IPSModuleStrict
             throw new InvalidArgumentException('Invalid value for SetPoint');
         }
 
-        $variableID = $this->GetVariables()['setpoint'];
+        $this->Switch('setpoint', $value);
+    }
+
+    /** @param string $key Schlüssel aus GetVariables() */
+    private function Switch(string $key, bool|int|float $value): void
+    {
+        $variableID = $this->GetVariables()[$key];
         if (!$this->CanSwitch($variableID)) {
-            throw new RuntimeException('The target temperature cannot be switched');
+            throw new RuntimeException('The variable cannot be switched: ' . $key);
         }
 
         // Die Kachel wird erst aktualisiert, wenn Homematic den Wert zurückmeldet
         $success = RequestAction($variableID, $value);
-        $this->SendDebug('SetPoint', sprintf('%.1f: %s', $value, $success ? 'sent' : 'failed'), 0);
+        $this->SendDebug('Switch', sprintf('%s = %s: %s', $key, json_encode($value), $success ? 'sent' : 'failed'), 0);
     }
 
     private function CanSwitch(int $variableID): bool
@@ -136,14 +163,16 @@ class ThermostatTile extends IPSModuleStrict
             'comfort'    => $values['comfort'],
             'lowering'   => $values['lowering'],
             'boost'      => $values['boost'],
-            'window'     => match ($values['window']) {
-                0       => false,
-                1       => true,
-                default => null
-            },
+            // false oder 0 = geschlossen
+            'window'     => $values['window'] === null ? null : (bool) $values['window'],
             'holidayEnd' => $values['holidayEnd'],
-            // Modus, Schnellwahl und Boost sind noch nicht umgesetzt
-            'can'        => ['setpoint' => $this->CanSwitch($variables['setpoint']), 'mode' => false, 'comfort' => false, 'lowering' => false, 'boost' => false]
+            'can'        => [
+                'setpoint' => $this->CanSwitch($variables['setpoint']),
+                'mode'     => $this->CanSwitch($variables['mode']),
+                'comfort'  => $this->CanSwitch($variables['comfortMode']),
+                'lowering' => $this->CanSwitch($variables['loweringMode']),
+                'boost'    => $this->CanSwitch($variables['boost'])
+            ]
         ], JSON_THROW_ON_ERROR);
     }
 
@@ -153,23 +182,25 @@ class ThermostatTile extends IPSModuleStrict
         $thermostat = $this->ReadPropertyInteger('ThermostatID');
         $device = $this->ReadPropertyInteger('DeviceID');
         $valve = $this->ReadPropertyInteger('ValveID');
+        $window = $this->ReadPropertyInteger('WindowID');
 
         return [
-            'actual'     => $this->FindVariable($thermostat, 'ACTUAL_TEMPERATURE', VARIABLETYPE_FLOAT),
-            'setpoint'   => $this->FindVariable($thermostat, 'SET_POINT_TEMPERATURE', VARIABLETYPE_FLOAT),
-            'humidity'   => $this->FindVariable($thermostat, 'HUMIDITY', VARIABLETYPE_INTEGER),
-            'mode'       => $this->FindVariable($thermostat, 'SET_POINT_MODE', VARIABLETYPE_INTEGER),
-            'profile'    => $this->FindVariable($thermostat, 'ACTIVE_PROFILE', VARIABLETYPE_INTEGER),
-            'comfort'    => $this->FindVariable($thermostat, 'TEMPERATURE_COMFORT', VARIABLETYPE_FLOAT),
-            'lowering'   => $this->FindVariable($thermostat, 'TEMPERATURE_LOWERING', VARIABLETYPE_FLOAT),
+            'actual'       => $this->FindVariable($thermostat, 'ACTUAL_TEMPERATURE', VARIABLETYPE_FLOAT),
+            'setpoint'     => $this->FindVariable($thermostat, 'SET_POINT_TEMPERATURE', VARIABLETYPE_FLOAT),
+            'humidity'     => $this->FindVariable($thermostat, 'HUMIDITY', VARIABLETYPE_INTEGER),
+            'mode'         => $this->FindVariable($thermostat, 'SET_POINT_MODE', VARIABLETYPE_INTEGER),
+            'profile'      => $this->FindVariable($thermostat, 'ACTIVE_PROFILE', VARIABLETYPE_INTEGER),
+            'comfort'      => $this->FindVariable($thermostat, 'TEMPERATURE_COMFORT', VARIABLETYPE_FLOAT),
+            'lowering'     => $this->FindVariable($thermostat, 'TEMPERATURE_LOWERING', VARIABLETYPE_FLOAT),
+            'comfortMode'  => $this->FindVariable($thermostat, 'COMFORT_MODE', VARIABLETYPE_INTEGER),
+            'loweringMode' => $this->FindVariable($thermostat, 'LOWERING_MODE', VARIABLETYPE_INTEGER),
             // Das Wandthermostat liefert hier einen String, dessen Format nicht belegt ist
-            'holidayEnd' => $this->FindVariable($thermostat, 'PARTY_TIME_END', VARIABLETYPE_INTEGER),
-            // Eine Heizgruppe hat diese Variablen nicht, dann gilt das zusätzliche Wandthermostat
-            'boost'      => $this->FindVariable($thermostat, 'BOOST_MODE', VARIABLETYPE_BOOLEAN)
+            'holidayEnd'   => $this->FindVariable($thermostat, 'PARTY_TIME_END', VARIABLETYPE_INTEGER),
+            // Eine Heizgruppe hat diese Variable nicht, dann gilt das zusätzliche Wandthermostat
+            'boost'        => $this->FindVariable($thermostat, 'BOOST_MODE', VARIABLETYPE_BOOLEAN)
                 ?: $this->FindVariable($device, 'BOOST_MODE', VARIABLETYPE_BOOLEAN),
-            'window'     => $this->FindVariable($thermostat, 'WINDOW_STATE', VARIABLETYPE_INTEGER)
-                ?: $this->FindVariable($device, 'WINDOW_STATE', VARIABLETYPE_INTEGER),
-            'valve'      => $this->HasType($valve, VARIABLETYPE_BOOLEAN) ? $valve : 0
+            'valve'        => $this->HasType($valve, VARIABLETYPE_BOOLEAN) ? $valve : 0,
+            'window'       => $this->HasType($window, VARIABLETYPE_BOOLEAN) || $this->HasType($window, VARIABLETYPE_INTEGER) ? $window : 0
         ];
     }
 
@@ -230,6 +261,10 @@ class ThermostatTile extends IPSModuleStrict
         $valve = $this->ReadPropertyInteger('ValveID');
         if ($valve > 1 && !$this->HasType($valve, VARIABLETYPE_BOOLEAN)) {
             $this->SendDebug('ValveID', sprintf('Variable %d does not exist or is not a boolean', $valve), 0);
+        }
+        $window = $this->ReadPropertyInteger('WindowID');
+        if ($window > 1 && $this->GetVariables()['window'] === 0) {
+            $this->SendDebug('WindowID', sprintf('Variable %d does not exist or is not a boolean or integer', $window), 0);
         }
     }
 }
