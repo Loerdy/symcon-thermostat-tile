@@ -71,6 +71,7 @@ In der Heizgruppe „Wochenprogramm als Ereignis anlegen“ aktivieren. Die Heiz
 - Der Wochenplan wird nur angezeigt. Geändert wird er in der Heizgruppe.
 - Der Urlaubsmodus wird nur angezeigt. Gestartet wird er in der Heizgruppe, dort heißt er „Party“.
 - Boost wird nicht unterstützt.
+- Getestet wurde mit einer Heizgruppe. Der Betrieb direkt mit einem Wandthermostat und die Anzeige „Urlaub bis“ sind noch nicht in Symcon getestet.
 
 ## Änderungen
 
