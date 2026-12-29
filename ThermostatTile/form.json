@@ -1,6 +1,11 @@
 {
     "elements": [
         {
+            "type": "ValidationTextBox",
+            "name": "DisplayName",
+            "caption": "Display name (empty = name of the instance)"
+        },
+        {
             "type": "SelectInstance",
             "name": "ThermostatID",
             "caption": "Heating group or wall thermostat"
@@ -20,6 +25,12 @@
             "type": "SelectVariable",
             "name": "WindowID",
             "caption": "Window state (optional)",
+            "validVariableTypes": [0, 1]
+        },
+        {
+            "type": "SelectVariable",
+            "name": "WindowID2",
+            "caption": "Second window state (optional)",
             "validVariableTypes": [0, 1]
         }
     ],

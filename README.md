@@ -26,10 +26,12 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 
 | Einstellung | Beschreibung |
 | --- | --- |
+| Anzeigename | Optional. Ohne Eingabe zeigt die Kachel den Namen der Instanz. |
 | Heizgruppe oder Wandthermostat | Liefert Temperaturen, Luftfeuchte und Modus |
 | Ventilzustand | Boolean-Variable `STATE` des Schaltausgangs. An bedeutet offen (stromlos geschlossene Stellantriebe). |
 | Wandthermostat für Boost | Optional, wenn oben eine Heizgruppe gewählt ist |
-| Fensterstatus | Optional. Boolean- oder Integer-Variable, `false` oder 0 bedeutet geschlossen, jeder andere Wert offen. Erscheint in der maximierten Kachel. |
+| Fensterstatus | Optional. Boolean- oder Integer-Variable, `false` oder 0 bedeutet geschlossen, jeder andere Wert offen. Erscheint als Symbol in der digitalen Anzeige und in der maximierten Kachel. |
+| Fensterstatus zweites Fenster | Optional. Ist eines der beiden Fenster offen, zeigt die Kachel „offen“. |
 
 Angezeigt wird der Zustand des Schaltausgangs. Der Stellantrieb am Ventil folgt mit Verzögerung.
 

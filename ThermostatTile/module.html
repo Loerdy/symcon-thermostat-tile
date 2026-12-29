@@ -13,7 +13,7 @@
     comfort      float|null   Komforttemperatur
     lowering     float|null   Absenktemperatur
     boost        bool|null    Boost aktiv
-    window       bool|null    true = offen
+    window       bool|null    true = mindestens ein Fenster offen
     holidayEnd   int|null     Unix-Zeitstempel, nur bei Modus 2
     can          object       bedienbar: setpoint, mode, comfort, lowering, boost (jeweils bool)
 
@@ -43,6 +43,8 @@
     }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     #name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #lcdStatus { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    #lcdWindow { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
     #digits { flex: 1; min-height: 0; width: 100%; }
     #digits line { stroke: currentColor; stroke-width: 7; stroke-linecap: round; opacity: .06; }
     #digits line.on, #digits circle { opacity: 1; }
@@ -114,7 +116,7 @@
     <div id="hint" hidden>Please select a thermostat in the instance.</div>
     <div id="main" hidden>
         <div id="lcd">
-            <div class="row"><span id="name"></span><span id="lcdHumidity"></span></div>
+            <div class="row"><span id="name"></span><span id="lcdStatus"><svg id="lcdWindow" viewBox="0 0 24 24" role="img" hidden><path id="windowIcon"/></svg><span id="lcdHumidity"></span></span></div>
             <svg id="digits" viewBox="0 0 196 72" role="img"></svg>
             <div class="row"><span id="lcdMode"></span><span id="lcdLabel"></span></div>
         </div>
@@ -148,6 +150,8 @@
     const DIGITS = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '' };
     const ICON_OPEN = 'M7 4c-3 3 3 5 0 8s3 5 0 8M12 4c-3 3 3 5 0 8s3 5 0 8M17 4c-3 3 3 5 0 8s3 5 0 8';
     const ICON_CLOSED = 'M5 12h14M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18';
+    const ICON_WINDOW_OPEN = 'M7 6h10v11H7zM7 6L2 3v18l5-4M17 6l5-3v18l-5-4';
+    const ICON_WINDOW_CLOSED = 'M4 3h16v18H4zM12 3v18M4 12h16';
     const el = id => document.getElementById(id);
     const has = value => value !== null && value !== undefined;
     const locale = (document.documentElement.lang || navigator.language).replace('_', '-');
@@ -208,6 +212,9 @@
         const mode = ['Auto', 'Manual', 'Holiday'][data.mode];
         el('name').textContent = data.name || '';
         el('lcdHumidity').textContent = has(data.humidity) ? data.humidity + ' %' : '';
+        el('lcdWindow').toggleAttribute('hidden', !has(data.window));
+        el('lcdWindow').setAttribute('aria-label', translate('Window') + ' ' + translate(data.window ? 'open' : 'closed'));
+        el('windowIcon').setAttribute('d', data.window ? ICON_WINDOW_OPEN : ICON_WINDOW_CLOSED);
         el('lcdMode').textContent = mode ? translate(mode) : '';
         el('lcdLabel').textContent = label;
         drawDigits(shown);

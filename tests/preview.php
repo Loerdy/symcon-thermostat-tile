@@ -16,7 +16,7 @@ $payload = [
 if (isset($_GET['frame'])) {
     $dark = isset($_GET['dark']);
     if (isset($_GET['open'])) {
-        $payload = array_merge($payload, ['actual' => 20.3, 'valve' => true]);
+        $payload = array_merge($payload, ['actual' => 20.3, 'valve' => true, 'window' => true]);
     }
     if (isset($_GET['empty'])) {
         $payload = ['configured' => false];

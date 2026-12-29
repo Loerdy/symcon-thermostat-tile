@@ -1,10 +1,12 @@
 {
     "translations": {
         "de": {
+            "Display name (empty = name of the instance)": "Anzeigename (leer = Name der Instanz)",
             "Heating group or wall thermostat": "Heizgruppe oder Wandthermostat",
             "Valve state (STATE of the switching output)": "Ventilzustand (STATE des Schaltausgangs)",
             "Wall thermostat for boost (optional)": "Wandthermostat für Boost (optional)",
             "Window state (optional)": "Fensterstatus (optional)",
+            "Second window state (optional)": "Fensterstatus zweites Fenster (optional)",
             "The selected thermostat (ID %d) does not exist.": "Das ausgewählte Thermostat (ID %d) existiert nicht.",
             "Please select a thermostat in the instance.": "Bitte in der Instanz ein Thermostat auswählen.",
             "Actual": "Ist",

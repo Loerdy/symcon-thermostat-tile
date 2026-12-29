@@ -19,6 +19,9 @@ class ThermostatTile extends IPSModuleStrict
         $this->RegisterPropertyInteger('ValveID', 1);
         $this->RegisterPropertyInteger('DeviceID', 1);
         $this->RegisterPropertyInteger('WindowID', 1);
+        $this->RegisterPropertyInteger('WindowID2', 1);
+        // Leer bedeutet: Name der Instanz
+        $this->RegisterPropertyString('DisplayName', '');
 
         // Zeigt die Kachel auch maximiert über das HTML-SDK an (ab Symcon 9.1)
         $this->SetVisualizationType(INSTANCE_VISUALIZATION_TYPE_HTML_FULLSCREEN);
@@ -32,7 +35,7 @@ class ThermostatTile extends IPSModuleStrict
         foreach ($this->GetReferenceList() as $id) {
             $this->UnregisterReference($id);
         }
-        foreach (['ThermostatID', 'ValveID', 'DeviceID', 'WindowID'] as $property) {
+        foreach (['ThermostatID', 'ValveID', 'DeviceID', 'WindowID', 'WindowID2'] as $property) {
             $id = $this->ReadPropertyInteger($property);
             if ($id > 1) {
                 $this->RegisterReference($id);
@@ -149,10 +152,11 @@ class ThermostatTile extends IPSModuleStrict
 
         $variables = $this->GetVariables();
         $values = array_map($this->ReadVariable(...), $variables);
+        $name = trim($this->ReadPropertyString('DisplayName'));
 
         return json_encode([
             'configured' => true,
-            'name'       => IPS_GetName($this->InstanceID),
+            'name'       => $name !== '' ? $name : IPS_GetName($this->InstanceID),
             'actual'     => $values['actual'],
             'setpoint'   => $values['setpoint'],
             'humidity'   => $values['humidity'],
@@ -163,8 +167,7 @@ class ThermostatTile extends IPSModuleStrict
             'comfort'    => $values['comfort'],
             'lowering'   => $values['lowering'],
             'boost'      => $values['boost'],
-            // false oder 0 = geschlossen
-            'window'     => $values['window'] === null ? null : (bool) $values['window'],
+            'window'     => $this->GetWindowState($values),
             'holidayEnd' => $values['holidayEnd'],
             'can'        => [
                 'setpoint' => $this->CanSwitch($variables['setpoint']),
@@ -176,13 +179,28 @@ class ThermostatTile extends IPSModuleStrict
         ], JSON_THROW_ON_ERROR);
     }
 
+    /** true, wenn mindestens ein Fenster offen ist. null, wenn kein Fenster gewählt oder der Zustand nicht sicher ist. */
+    private function GetWindowState(array $values): ?bool
+    {
+        $states = [];
+        foreach (['window' => 'WindowID', 'window2' => 'WindowID2'] as $key => $property) {
+            if ($this->ReadPropertyInteger($property) > 1) {
+                // false oder 0 = geschlossen
+                $states[] = $values[$key] === null ? null : (bool) $values[$key];
+            }
+        }
+        if (in_array(true, $states, true)) {
+            return true;
+        }
+        return $states === [] || in_array(null, $states, true) ? null : false;
+    }
+
     /** Ordnet den Werten der Nutzlast die ID ihrer Variable zu, 0 = nicht vorhanden. */
     private function GetVariables(): array
     {
         $thermostat = $this->ReadPropertyInteger('ThermostatID');
         $device = $this->ReadPropertyInteger('DeviceID');
         $valve = $this->ReadPropertyInteger('ValveID');
-        $window = $this->ReadPropertyInteger('WindowID');
 
         return [
             'actual'       => $this->FindVariable($thermostat, 'ACTUAL_TEMPERATURE', VARIABLETYPE_FLOAT),
@@ -200,8 +218,15 @@ class ThermostatTile extends IPSModuleStrict
             'boost'        => $this->FindVariable($thermostat, 'BOOST_MODE', VARIABLETYPE_BOOLEAN)
                 ?: $this->FindVariable($device, 'BOOST_MODE', VARIABLETYPE_BOOLEAN),
             'valve'        => $this->HasType($valve, VARIABLETYPE_BOOLEAN) ? $valve : 0,
-            'window'       => $this->HasType($window, VARIABLETYPE_BOOLEAN) || $this->HasType($window, VARIABLETYPE_INTEGER) ? $window : 0
+            'window'       => $this->FindWindow('WindowID'),
+            'window2'      => $this->FindWindow('WindowID2')
         ];
+    }
+
+    private function FindWindow(string $property): int
+    {
+        $id = $this->ReadPropertyInteger($property);
+        return $this->HasType($id, VARIABLETYPE_BOOLEAN) || $this->HasType($id, VARIABLETYPE_INTEGER) ? $id : 0;
     }
 
     private function FindVariable(int $instanceID, string $ident, int $type): int
@@ -262,9 +287,11 @@ class ThermostatTile extends IPSModuleStrict
         if ($valve > 1 && !$this->HasType($valve, VARIABLETYPE_BOOLEAN)) {
             $this->SendDebug('ValveID', sprintf('Variable %d does not exist or is not a boolean', $valve), 0);
         }
-        $window = $this->ReadPropertyInteger('WindowID');
-        if ($window > 1 && $this->GetVariables()['window'] === 0) {
-            $this->SendDebug('WindowID', sprintf('Variable %d does not exist or is not a boolean or integer', $window), 0);
+        foreach (['WindowID', 'WindowID2'] as $property) {
+            $window = $this->ReadPropertyInteger($property);
+            if ($window > 1 && $this->FindWindow($property) === 0) {
+                $this->SendDebug($property, sprintf('Variable %d does not exist or is not a boolean or integer', $window), 0);
+            }
         }
     }
 }
