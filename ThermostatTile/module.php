@@ -17,7 +17,6 @@ class ThermostatTile extends IPSModuleStrict
         // 1 bedeutet: kein Objekt ausgewählt
         $this->RegisterPropertyInteger('ThermostatID', 1);
         $this->RegisterPropertyInteger('ValveID', 1);
-        $this->RegisterPropertyInteger('DeviceID', 1);
         $this->RegisterPropertyInteger('WindowID', 1);
         $this->RegisterPropertyInteger('WindowID2', 1);
         // Leer bedeutet: Name der Instanz
@@ -35,7 +34,7 @@ class ThermostatTile extends IPSModuleStrict
         foreach ($this->GetReferenceList() as $id) {
             $this->UnregisterReference($id);
         }
-        foreach (['ThermostatID', 'ValveID', 'DeviceID', 'WindowID', 'WindowID2'] as $property) {
+        foreach (['ThermostatID', 'ValveID', 'WindowID', 'WindowID2'] as $property) {
             $id = $this->ReadPropertyInteger($property);
             if ($id > 1) {
                 $this->RegisterReference($id);
@@ -93,12 +92,6 @@ class ThermostatTile extends IPSModuleStrict
                 // Die Variablen kennen nur den Wert 0 = "Ausführen"
                 $this->Switch($Ident === 'Comfort' ? 'comfortMode' : 'loweringMode', 0);
                 break;
-            case 'Boost':
-                if (!is_bool($Value)) {
-                    throw new InvalidArgumentException('Invalid value for Boost');
-                }
-                $this->Switch('boost', $Value);
-                break;
             default:
                 throw new InvalidArgumentException('Invalid ident');
         }
@@ -126,7 +119,7 @@ class ThermostatTile extends IPSModuleStrict
     }
 
     /** @param string $key Schlüssel aus GetVariables() */
-    private function Switch(string $key, bool|int|float $value): void
+    private function Switch(string $key, int|float $value): void
     {
         $variableID = $this->GetVariables()[$key];
         if (!$this->CanSwitch($variableID)) {
@@ -166,15 +159,13 @@ class ThermostatTile extends IPSModuleStrict
             'profile'    => $values['profile'],
             'comfort'    => $values['comfort'],
             'lowering'   => $values['lowering'],
-            'boost'      => $values['boost'],
             'window'     => $this->GetWindowState($values),
             'holidayEnd' => $values['holidayEnd'],
             'can'        => [
                 'setpoint' => $this->CanSwitch($variables['setpoint']),
                 'mode'     => $this->CanSwitch($variables['mode']),
                 'comfort'  => $this->CanSwitch($variables['comfortMode']),
-                'lowering' => $this->CanSwitch($variables['loweringMode']),
-                'boost'    => $this->CanSwitch($variables['boost'])
+                'lowering' => $this->CanSwitch($variables['loweringMode'])
             ]
         ], JSON_THROW_ON_ERROR);
     }
@@ -199,7 +190,6 @@ class ThermostatTile extends IPSModuleStrict
     private function GetVariables(): array
     {
         $thermostat = $this->ReadPropertyInteger('ThermostatID');
-        $device = $this->ReadPropertyInteger('DeviceID');
         $valve = $this->ReadPropertyInteger('ValveID');
 
         return [
@@ -214,9 +204,6 @@ class ThermostatTile extends IPSModuleStrict
             'loweringMode' => $this->FindVariable($thermostat, 'LOWERING_MODE', VARIABLETYPE_INTEGER),
             // Das Wandthermostat liefert hier einen String, dessen Format nicht belegt ist
             'holidayEnd'   => $this->FindVariable($thermostat, 'PARTY_TIME_END', VARIABLETYPE_INTEGER),
-            // Eine Heizgruppe hat diese Variable nicht, dann gilt das zusätzliche Wandthermostat
-            'boost'        => $this->FindVariable($thermostat, 'BOOST_MODE', VARIABLETYPE_BOOLEAN)
-                ?: $this->FindVariable($device, 'BOOST_MODE', VARIABLETYPE_BOOLEAN),
             'valve'        => $this->HasType($valve, VARIABLETYPE_BOOLEAN) ? $valve : 0,
             'window'       => $this->FindWindow('WindowID'),
             'window2'      => $this->FindWindow('WindowID2')
@@ -260,12 +247,10 @@ class ThermostatTile extends IPSModuleStrict
         $this->RegisterMessage(0, IPS_KERNELSTARTED);
         $this->RegisterMessage($this->InstanceID, OM_CHANGENAME);
 
-        foreach (['ThermostatID', 'DeviceID'] as $property) {
-            $id = $this->ReadPropertyInteger($property);
-            if (IPS_InstanceExists($id)) {
-                $this->RegisterMessage($id, OM_UNREGISTER);
-                $this->RegisterMessage($id, OM_CHILDADDED);
-            }
+        $thermostat = $this->ReadPropertyInteger('ThermostatID');
+        if (IPS_InstanceExists($thermostat)) {
+            $this->RegisterMessage($thermostat, OM_UNREGISTER);
+            $this->RegisterMessage($thermostat, OM_CHILDADDED);
         }
         foreach (array_filter($this->GetVariables()) as $id) {
             $this->RegisterMessage($id, VM_UPDATE);
@@ -278,10 +263,6 @@ class ThermostatTile extends IPSModuleStrict
         $thermostat = $this->ReadPropertyInteger('ThermostatID');
         if ($thermostat > 1 && !IPS_InstanceExists($thermostat)) {
             $this->LogMessage(sprintf($this->Translate('The selected thermostat (ID %d) does not exist.'), $thermostat), KL_ERROR);
-        }
-        $device = $this->ReadPropertyInteger('DeviceID');
-        if ($device > 1 && !IPS_InstanceExists($device)) {
-            $this->SendDebug('DeviceID', sprintf('Instance %d does not exist', $device), 0);
         }
         $valve = $this->ReadPropertyInteger('ValveID');
         if ($valve > 1 && !$this->HasType($valve, VARIABLETYPE_BOOLEAN)) {

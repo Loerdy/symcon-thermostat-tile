@@ -12,12 +12,11 @@
     profile      int|null     aktives Zeitprofil
     comfort      float|null   Komforttemperatur
     lowering     float|null   Absenktemperatur
-    boost        bool|null    Boost aktiv
     window       bool|null    true = mindestens ein Fenster offen
     holidayEnd   int|null     Unix-Zeitstempel, nur bei Modus 2
-    can          object       bedienbar: setpoint, mode, comfort, lowering, boost (jeweils bool)
+    can          object       bedienbar: setpoint, mode, comfort, lowering (jeweils bool)
 
-    Aktionen an RequestAction: SetPoint (float), Mode (int 0/1), Comfort (true), Lowering (true), Boost (bool)
+    Aktionen an RequestAction: SetPoint (float), Mode (int 0/1), Comfort (true), Lowering (true)
 -->
 <style>
     body { margin-left: 0; margin-right: 0; }
@@ -135,7 +134,7 @@
             <button type="button" id="auto">Auto</button><button type="button" id="manual">Manual</button>
         </div></section>
         <section id="quickSection"><h2>Quick selection</h2><div class="buttons">
-            <button type="button" id="comfort"></button><button type="button" id="lowering"></button><button type="button" id="boost">Boost</button>
+            <button type="button" id="comfort"></button><button type="button" id="lowering"></button>
         </div></section>
         <section><h2>Details</h2><dl id="details"></dl></section>
     </div>
@@ -239,9 +238,7 @@
             el(id).hidden = !can[id];
             el(id).textContent = translate(caption) + (has(data[id]) ? ' ' + temperature(data[id]) : '');
         }
-        el('boost').hidden = !can.boost || !has(data.boost);
-        el('boost').setAttribute('aria-pressed', !!data.boost);
-        el('quickSection').hidden = el('comfort').hidden && el('lowering').hidden && el('boost').hidden;
+        el('quickSection').hidden = el('comfort').hidden && el('lowering').hidden;
 
         const details = [
             ['Humidity', has(data.humidity) ? data.humidity + ' %' : null],
@@ -291,6 +288,5 @@
     el('manual').onclick = () => send('Mode', 1);
     el('comfort').onclick = () => send('Comfort', true);
     el('lowering').onclick = () => send('Lowering', true);
-    el('boost').onclick = () => send('Boost', !data.boost);
 })();
 </script>

@@ -9,8 +9,8 @@ $module = __DIR__ . '/../ThermostatTile';
 $payload = [
     'configured' => true, 'name' => 'Wohnzimmer', 'actual' => 22.8, 'setpoint' => 21.0, 'humidity' => 44,
     'valve'      => false, 'valveSince' => time() - 5400, 'mode' => 0, 'profile' => 1, 'comfort' => 22.0,
-    'lowering'   => 17.5, 'boost' => false, 'window' => false, 'holidayEnd' => null,
-    'can'        => ['setpoint' => true, 'mode' => true, 'comfort' => true, 'lowering' => true, 'boost' => true]
+    'lowering'   => 17.5, 'window' => false, 'holidayEnd' => null,
+    'can'        => ['setpoint' => true, 'mode' => true, 'comfort' => true, 'lowering' => true]
 ];
 
 if (isset($_GET['frame'])) {
@@ -29,8 +29,8 @@ if (isset($_GET['frame'])) {
         . 'const texts=' . json_encode($texts, $flags) . ';function translate(t){return texts[t]??t}'
         . 'let mock=' . json_encode($payload, $flags) . ';'
         . 'function requestAction(i,v){console.log(i,v);if(i==="SetPoint"){mock.setpoint=v}if(i==="Mode"){mock.mode=v}'
-        . 'if(i==="Comfort"){mock.setpoint=mock.comfort}if(i==="Lowering"){mock.setpoint=mock.lowering}if(i==="Boost"){mock.boost=v}'
-        . 'mock.valve=mock.boost||mock.setpoint>mock.actual;setTimeout(()=>handleMessage(JSON.stringify(mock)),500)}</script>'
+        . 'if(i==="Comfort"){mock.setpoint=mock.comfort}if(i==="Lowering"){mock.setpoint=mock.lowering}'
+        . 'mock.valve=mock.setpoint>mock.actual;setTimeout(()=>handleMessage(JSON.stringify(mock)),500)}</script>'
         . file_get_contents($module . '/module.html')
         . '<script>document.querySelectorAll("#tile *").forEach(e=>{if(!e.children.length&&texts[e.textContent])e.textContent=texts[e.textContent]});'
         . 'handleMessage(JSON.stringify(mock));</script></body></html>';

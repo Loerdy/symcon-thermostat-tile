@@ -17,11 +17,6 @@
             "validVariableTypes": [0]
         },
         {
-            "type": "SelectInstance",
-            "name": "DeviceID",
-            "caption": "Wall thermostat for boost (optional)"
-        },
-        {
             "type": "SelectVariable",
             "name": "WindowID",
             "caption": "Window state (optional)",
