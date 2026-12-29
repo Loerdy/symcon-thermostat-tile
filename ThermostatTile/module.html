@@ -139,6 +139,7 @@
     </div>
 </div>
 <script>
+(() => { // Gekapselt, damit eigene Namen nicht mit Skripten der Visualisierung kollidieren
     const MIN = 5, MAX = 30, STEP = 0.5;
     const SEND_DELAY = 700;       // Mehrere Tastendrücke zu einem Funkbefehl zusammenfassen
     const CONFIRM_TIMEOUT = 15000; // Danach gilt wieder der Wert aus Symcon
@@ -149,19 +150,19 @@
     const ICON_CLOSED = 'M5 12h14M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18';
     const el = id => document.getElementById(id);
     const has = value => value !== null && value !== undefined;
-    const locale = document.documentElement.lang || navigator.language;
+    const locale = (document.documentElement.lang || navigator.language).replace('_', '-');
 
     let data = { configured: false };
     let pending = null, sendTimer = 0, confirmTimer = 0, targetTimer = 0, showTarget = false;
 
-    function handleMessage(message) {
+    window.handleMessage = message => {
         data = JSON.parse(message);
         if (pending !== null && !sendTimer && data.setpoint === pending) {
             clearTimeout(confirmTimer);
             pending = null;
         }
         render();
-    }
+    };
 
     function number(value) {
         return value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -284,4 +285,5 @@
     el('comfort').onclick = () => send('Comfort', true);
     el('lowering').onclick = () => send('Lowering', true);
     el('boost').onclick = () => send('Boost', !data.boost);
+})();
 </script>
