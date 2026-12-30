@@ -5,6 +5,7 @@
 ### Geändert
 
 - Ventilzustand in der normalen Kachel immer einzeilig, der Zeitpunkt der letzten Änderung steht nur noch in der maximierten Kachel
+- Bezeichnung „Ventil geöffnet“ statt „Ventil offen“
 
 ### Behoben
 
