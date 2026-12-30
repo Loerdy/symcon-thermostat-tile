@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Blauer Rahmen um den Ventilzustand, solange ein Fenster offen ist
+
 ### Geändert
 
 - Ventilzustand in der normalen Kachel immer einzeilig, der Zeitpunkt der letzten Änderung steht nur noch in der maximierten Kachel

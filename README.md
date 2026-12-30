@@ -14,7 +14,7 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 
 - Isttemperatur, Solltemperatur, Luftfeuchte und Modus
 - Ventil geöffnet oder geschlossen
-- Fenster offen oder geschlossen als Symbol
+- Fenster offen oder geschlossen als Symbol, bei offenem Fenster ist der Ventilzustand blau umrandet
 - Solltemperatur in Schritten von 0,5 °C ändern
 
 **Maximierte Kachel, zusätzlich**
