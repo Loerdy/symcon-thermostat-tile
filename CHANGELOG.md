@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Geändert
+
+- Ventilzustand in der normalen Kachel immer einzeilig, der Zeitpunkt der letzten Änderung steht nur noch in der maximierten Kachel
+
+### Behoben
+
+- Flache Kachel: Ventilzustand und Tasten ragten rechts über den Rand hinaus
+
 ## [0.1.0] - 2026-12-29
 
 Erste veröffentlichte Version.

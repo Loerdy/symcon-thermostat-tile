@@ -49,12 +49,14 @@
     #digits line { stroke: currentColor; stroke-width: 7; stroke-linecap: round; opacity: .06; }
     #digits line.on, #digits circle { opacity: 1; }
     #valve {
-        display: flex; align-items: center; justify-content: center; flex-wrap: wrap; column-gap: 8px;
+        display: flex; align-items: center; justify-content: center; column-gap: 8px; white-space: nowrap;
         padding: 7px 10px; border-radius: 8px; background: var(--soft); font-weight: 700;
     }
     #valve.open { background: #ffd9a0; color: #5a3200; }
     #valve svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-    #valveSince { font-weight: 400; }
+    #valve svg { flex: none; }
+    #valveText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    #valveSince { display: none; font-weight: 400; }
     #tile button {
         font: inherit; color: inherit; background: transparent; border: 1px solid var(--line);
         border-radius: 8px; min-height: 44px; padding: 6px 12px; cursor: pointer;
@@ -97,17 +99,24 @@
 
     /* Flache Kachel: Anzeige links, Bedienung rechts */
     @media (max-height: 259px) and (min-width: 300px) {
-        #main { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; }
+        #main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(156px, 1fr); grid-template-rows: 1fr auto; }
         #lcd { grid-row: 1 / 3; }
         #control { gap: 4px; }
         #control button { width: 44px; height: 44px; }
         #knob { width: 64px; height: 64px; }
         #setpoint { font-size: 14px; }
-        #valveSince { display: none; }
+    }
+    /* Wenig Breite: Name über dem Status, Ventiltext passt in eine Zeile */
+    @media (max-height: 259px) and (min-width: 300px) and (max-width: 419px) {
+        #lcd { padding: 8px; }
+        #lcd .row { flex-wrap: wrap; gap: 0 8px; }
+        #name { max-width: 100%; }
+        #valve { font-size: 12px; padding: 6px; column-gap: 4px; }
+        #valve svg { width: 16px; height: 16px; }
     }
     /* Kleine Kachel: nur Anzeige und Ventil */
     @media (max-height: 259px) and (max-width: 299px) {
-        #control, #valveSince, #valve svg { display: none; }
+        #control, #valve svg { display: none; }
         #lcd { padding: 6px 8px; }
         #valve { font-size: 12px; padding: 4px 6px; }
         #tile { gap: 6px; padding: 0 8px 8px; }
@@ -118,6 +127,8 @@
         #tile { overflow-y: auto; font-size: 16px; gap: 20px; }
         #main { flex: none; gap: 16px; }
         #lcd { height: 210px; flex: none; }
+        #valve { flex-wrap: wrap; }
+        #valveSince { display: inline; }
         #more { display: flex; flex-direction: column; gap: 20px; }
         #schedule { display: flex; flex-direction: column; }
         #more h2 { font-size: 16px; }

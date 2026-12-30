@@ -13,12 +13,13 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 **Normale Kachel**
 
 - Isttemperatur, Solltemperatur, Luftfeuchte und Modus
-- Ventil offen oder geschlossen, mit Zeitpunkt der letzten Änderung
+- Ventil offen oder geschlossen
 - Fenster offen oder geschlossen als Symbol
 - Solltemperatur in Schritten von 0,5 °C ändern
 
 **Maximierte Kachel, zusätzlich**
 
+- Zeitpunkt der letzten Ventiländerung
 - Automatik oder Manuell
 - Zeitprofil 1 bis 3
 - Schnellwahl für Komfort- und Absenktemperatur
