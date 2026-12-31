@@ -5,6 +5,7 @@
 ### Hinzugefügt
 
 - Blauer Rahmen um den Ventilzustand, solange ein Fenster offen ist
+- Optionaler automatischer Wechsel des Zeitprofils bei Feiertag, Ferien, Festtag oder Homeoffice
 
 ### Geändert
 

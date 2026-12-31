@@ -16,6 +16,10 @@ class ThermostatTile extends IPSModuleStrict
         EM_ADDSCHEDULEGROUPPOINT, EM_REMOVESCHEDULEGROUPPOINT, EM_CHANGESCHEDULEGROUPPOINT
     ];
 
+    // Der Kalender schreibt seine Variablen nacheinander, das Zeitprofil wird erst danach bestimmt
+    private const int PROFILE_DELAY = 10000;
+    private const array CALENDAR_PROPERTIES = ['HolidayID', 'VacationID', 'FestiveID', 'HomeOfficeID'];
+
     public function Create(): void
     {
         //Never delete this line!
@@ -29,7 +33,16 @@ class ThermostatTile extends IPSModuleStrict
         // Leer bedeutet: Name der Instanz
         $this->RegisterPropertyString('DisplayName', '');
 
+        foreach (self::CALENDAR_PROPERTIES as $property) {
+            $this->RegisterPropertyInteger($property, 1);
+        }
+        $this->RegisterPropertyInteger('CalendarProfile', 3);
+        $this->RegisterPropertyInteger('NormalProfile', 1);
+        // Zuletzt automatisch gewähltes Zeitprofil, 0 = noch keines
+        $this->RegisterAttributeInteger('AppliedProfile', 0);
+
         $this->RegisterTimer('UpdateSchedule', 0, 'IPS_RequestAction($_IPS[\'TARGET\'], "UpdateSchedule", true);');
+        $this->RegisterTimer('UpdateProfile', 0, 'IPS_RequestAction($_IPS[\'TARGET\'], "UpdateProfile", true);');
 
         // Zeigt die Kachel auch maximiert über das HTML-SDK an (ab Symcon 9.1)
         $this->SetVisualizationType(INSTANCE_VISUALIZATION_TYPE_HTML_FULLSCREEN);
@@ -43,7 +56,7 @@ class ThermostatTile extends IPSModuleStrict
         foreach ($this->GetReferenceList() as $id) {
             $this->UnregisterReference($id);
         }
-        foreach (['ThermostatID', 'ValveID', 'WindowID', 'WindowID2'] as $property) {
+        foreach (['ThermostatID', 'ValveID', 'WindowID', 'WindowID2', ...self::CALENDAR_PROPERTIES] as $property) {
             $id = $this->ReadPropertyInteger($property);
             if ($id > 1) {
                 $this->RegisterReference($id);
@@ -55,6 +68,7 @@ class ThermostatTile extends IPSModuleStrict
         // Beim Start können ausgewählte Objekte noch fehlen, dann folgt IPS_KERNELSTARTED
         if (IPS_GetKernelRunlevel() === KR_READY) {
             $this->CheckObjects();
+            $this->StartProfileUpdate();
             $this->UpdateVisualizationValue($this->GetPayload());
         }
     }
@@ -66,6 +80,7 @@ class ThermostatTile extends IPSModuleStrict
             case OM_UNREGISTER:
                 $this->RegisterMessages();
                 $this->CheckObjects();
+                $this->StartProfileUpdate();
                 break;
             case OM_CHILDADDED:
                 // Ein neues Ereignis erhält seinen Ident erst nach dem Anlegen
@@ -77,6 +92,11 @@ class ThermostatTile extends IPSModuleStrict
                 $this->RegisterMessages();
                 break;
             case VM_UPDATE:
+                if (in_array($SenderID, $this->GetCalendarIDs(), true)
+                    || ($SenderID === $this->GetVariables()['mode'] && $this->IsProfilePending())) {
+                    $this->StartProfileUpdate();
+                }
+                break;
             case OM_CHANGENAME:
                 break;
             default:
@@ -121,6 +141,11 @@ class ThermostatTile extends IPSModuleStrict
                 $this->RegisterMessages();
                 $this->UpdateVisualizationValue($this->GetPayload());
                 break;
+            case 'UpdateProfile':
+                // Aufruf durch den Timer
+                $this->SetTimerInterval('UpdateProfile', 0);
+                $this->UpdateProfile();
+                break;
             default:
                 throw new InvalidArgumentException('Invalid ident');
         }
@@ -148,7 +173,7 @@ class ThermostatTile extends IPSModuleStrict
     }
 
     /** @param string $key Schlüssel aus GetVariables() */
-    private function Switch(string $key, int|float $value): void
+    private function Switch(string $key, int|float $value): bool
     {
         $variableID = $this->GetVariables()[$key];
         if (!$this->CanSwitch($variableID)) {
@@ -158,6 +183,76 @@ class ThermostatTile extends IPSModuleStrict
         // Die Kachel wird erst aktualisiert, wenn Homematic den Wert zurückmeldet
         $success = RequestAction($variableID, $value);
         $this->SendDebug('Switch', sprintf('%s = %s: %s', $key, json_encode($value), $success ? 'sent' : 'failed'), 0);
+        return $success;
+    }
+
+    /** IDs der ausgewählten Variablen für den Profilwechsel, auch wenn sie nicht existieren. */
+    private function GetCalendarIDs(): array
+    {
+        return array_filter(array_map($this->ReadPropertyInteger(...), self::CALENDAR_PROPERTIES), fn (int $id): bool => $id > 1);
+    }
+
+    private function StartProfileUpdate(): void
+    {
+        if ($this->GetCalendarIDs() !== []) {
+            $this->SetTimerInterval('UpdateProfile', self::PROFILE_DELAY);
+            return;
+        }
+        $this->SetTimerInterval('UpdateProfile', 0);
+        $this->SetAppliedProfile(0);
+    }
+
+    /** Zeitprofil laut Kalender. null, wenn keine Variable gewählt oder der Zustand nicht sicher ist. */
+    private function GetCalendarProfile(): ?int
+    {
+        $states = array_map(
+            fn (int $id): ?bool => $this->HasType($id, VARIABLETYPE_BOOLEAN) ? GetValue($id) : null,
+            $this->GetCalendarIDs()
+        );
+        if (in_array(true, $states, true)) {
+            return $this->ReadPropertyInteger('CalendarProfile');
+        }
+        return $states === [] || in_array(null, $states, true) ? null : $this->ReadPropertyInteger('NormalProfile');
+    }
+
+    private function IsProfilePending(): bool
+    {
+        $profile = $this->GetCalendarProfile();
+        return $profile !== null && $profile !== $this->ReadAttributeInteger('AppliedProfile');
+    }
+
+    /** Schaltet nur, wenn sich das Ergebnis geändert hat. Ein von Hand gewähltes Zeitprofil bleibt bis dahin erhalten. */
+    private function UpdateProfile(): void
+    {
+        if (!$this->IsProfilePending()) {
+            return;
+        }
+        $profile = $this->GetCalendarProfile();
+        $variables = $this->GetVariables();
+
+        if ($this->ReadVariable($variables['profile']) !== $profile) {
+            // Zeitprofile wirken nur im Automatikbetrieb, der Wechsel wird bei dessen Rückkehr nachgeholt
+            if (in_array($this->ReadVariable($variables['mode']), [1, 2], true)) {
+                $this->SendDebug('UpdateProfile', sprintf('Profile %d postponed until automatic mode', $profile), 0);
+                return;
+            }
+            if (!$this->CanSwitch($variables['profile'])) {
+                $this->SendDebug('UpdateProfile', 'The profile cannot be switched', 0);
+                return;
+            }
+            if (!$this->Switch('profile', $profile)) {
+                $this->LogMessage(sprintf($this->Translate('Time profile %d could not be set.'), $profile), KL_WARNING);
+                return;
+            }
+        }
+        $this->SetAppliedProfile($profile);
+    }
+
+    private function SetAppliedProfile(int $profile): void
+    {
+        if ($this->ReadAttributeInteger('AppliedProfile') !== $profile) {
+            $this->WriteAttributeInteger('AppliedProfile', $profile);
+        }
     }
 
     private function CanSwitch(int $variableID): bool
@@ -334,6 +429,12 @@ class ThermostatTile extends IPSModuleStrict
             $this->RegisterMessage($id, VM_UPDATE);
             $this->RegisterMessage($id, VM_DELETE);
         }
+        foreach ($this->GetCalendarIDs() as $id) {
+            if (IPS_VariableExists($id)) {
+                $this->RegisterMessage($id, VM_UPDATE);
+                $this->RegisterMessage($id, VM_DELETE);
+            }
+        }
         $schedule = $this->FindSchedule();
         if ($schedule !== 0) {
             foreach ([EM_DELETE, ...self::SCHEDULE_MESSAGES] as $message) {
@@ -357,6 +458,15 @@ class ThermostatTile extends IPSModuleStrict
             if ($window > 1 && $this->FindWindow($property) === 0) {
                 $this->SendDebug($property, sprintf('Variable %d does not exist or is not a boolean or integer', $window), 0);
             }
+        }
+        $calendar = $this->GetCalendarIDs();
+        foreach ($calendar as $id) {
+            if (!$this->HasType($id, VARIABLETYPE_BOOLEAN)) {
+                $this->LogMessage(sprintf($this->Translate('The variable for the profile change (ID %d) does not exist or is not a boolean.'), $id), KL_ERROR);
+            }
+        }
+        if ($calendar !== [] && IPS_InstanceExists($thermostat) && !$this->CanSwitch($this->GetVariables()['profile'])) {
+            $this->LogMessage($this->Translate('The time profile of the selected thermostat cannot be switched.'), KL_ERROR);
         }
     }
 }

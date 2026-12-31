@@ -27,6 +27,56 @@
             "name": "WindowID2",
             "caption": "Second window state (optional)",
             "validVariableTypes": [0, 1]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Automatic time profile change",
+            "items": [
+                {
+                    "type": "SelectVariable",
+                    "name": "HolidayID",
+                    "caption": "Public holiday (optional)",
+                    "validVariableTypes": [0]
+                },
+                {
+                    "type": "SelectVariable",
+                    "name": "VacationID",
+                    "caption": "School holidays (optional)",
+                    "validVariableTypes": [0]
+                },
+                {
+                    "type": "SelectVariable",
+                    "name": "FestiveID",
+                    "caption": "Festive day (optional)",
+                    "validVariableTypes": [0]
+                },
+                {
+                    "type": "SelectVariable",
+                    "name": "HomeOfficeID",
+                    "caption": "Home office (optional)",
+                    "validVariableTypes": [0]
+                },
+                {
+                    "type": "Select",
+                    "name": "CalendarProfile",
+                    "caption": "Time profile if one of the variables is Yes",
+                    "options": [
+                        { "caption": "1", "value": 1 },
+                        { "caption": "2", "value": 2 },
+                        { "caption": "3", "value": 3 }
+                    ]
+                },
+                {
+                    "type": "Select",
+                    "name": "NormalProfile",
+                    "caption": "Time profile otherwise",
+                    "options": [
+                        { "caption": "1", "value": 1 },
+                        { "caption": "2", "value": 2 },
+                        { "caption": "3", "value": 3 }
+                    ]
+                }
+            ]
         }
     ],
     "actions": [],

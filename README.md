@@ -51,6 +51,7 @@ Neue Versionen werden in „Modules“ über „Auf Aktualisierung prüfen“ in
 | Ventilzustand | Boolean-Variable `STATE` des Schaltausgangs. An bedeutet geöffnet (stromlos geschlossene Stellantriebe). Ohne Auswahl zeigt die Kachel „Ventil unbekannt“. |
 | Fensterstatus | Optional. Boolean- oder Integer-Variable, `false` oder 0 bedeutet geschlossen, jeder andere Wert offen. |
 | Fensterstatus zweites Fenster | Optional. Ist eines der beiden Fenster offen, zeigt die Kachel „offen“. |
+| Automatischer Wechsel des Zeitprofils | Optional. Siehe [Zeitprofil automatisch wechseln](#zeitprofil-automatisch-wechseln). |
 
 Das Modul legt keine eigenen Variablen an.
 
@@ -65,6 +66,18 @@ Bei einer Heizgruppe aus der Homematic Erweiterung wechselt der Modus im Auslief
 ### Wochenplan einrichten
 
 In der Heizgruppe „Wochenprogramm als Ereignis anlegen“ aktivieren. Die Heizgruppe legt dann ein Ereignis und zwei Variablen an. Ohne diese Einstellung blendet die Kachel den Wochenplan aus.
+
+### Zeitprofil automatisch wechseln
+
+Das Modul kann an freien Tagen oder im Homeoffice ein anderes Zeitprofil wählen. Dafür lassen sich vier Boolean-Variablen auswählen: Feiertag, Ferien, Festtag und Homeoffice. Die ersten drei liefert zum Beispiel das Modul [Almanac](https://github.com/Wilkware/Almanac) („Jahreskalender“) mit `IsHoliday`, `IsVacation` und `IsFestive`.
+
+- Steht mindestens eine Variable auf Ja, gilt das erste eingestellte Zeitprofil (Standard: 3), sonst das zweite (Standard: 1).
+- Der Wechsel erfolgt etwa 10 Sekunden nach der letzten Aktualisierung der Variablen, also immer mit den neuen Werten des Tages.
+- Geschaltet wird nur, wenn sich das Ergebnis ändert. Ein von Hand gewähltes Zeitprofil bleibt bis dahin bestehen.
+- Im Modus Manuell oder Urlaub wird nicht gewechselt. Der Wechsel wird nachgeholt, sobald das Thermostat wieder auf Automatik steht.
+- Fehlt eine ausgewählte Variable und steht keine andere auf Ja, bleibt das Zeitprofil unverändert.
+
+Achtung bei „Festtag“: Der Jahreskalender meldet hier auch viele gewöhnliche Arbeitstage, zum Beispiel Valentinstag, Weltspartag oder Nikolaus. Gesetzliche Feiertage deckt bereits „Feiertag“ ab.
 
 ## Bekannte Einschränkungen
 
