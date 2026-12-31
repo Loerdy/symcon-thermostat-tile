@@ -5,7 +5,7 @@
 ### Hinzugefügt
 
 - Blauer Rahmen um den Ventilzustand, solange ein Fenster offen ist
-- Optionaler automatischer Wechsel des Zeitprofils bei Feiertag, Ferien, Festtag oder Homeoffice
+- Optionaler automatischer Wechsel des Zeitprofils bei Feiertag, Ferien, Festtag oder anderen Anwesenheiten, z. B. Homeoffice oder Krankheit
 - Aktives Zeitprofil in der digitalen Anzeige, solange das Thermostat auf Automatik steht
 - Hinweis auf den automatischen Profilwechsel in der maximierten Kachel
 - Erklärungen zum Profilwechsel und zu den Fenstervariablen im Konfigurationsformular

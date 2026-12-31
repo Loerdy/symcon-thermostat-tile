@@ -70,7 +70,7 @@ In der Heizgruppe „Wochenprogramm als Ereignis anlegen“ aktivieren. Die Heiz
 
 ### Zeitprofil automatisch wechseln
 
-Das Modul kann an freien Tagen oder im Homeoffice ein anderes Zeitprofil wählen. Dafür lassen sich vier Boolean-Variablen auswählen: Feiertag, Ferien, Festtag und Homeoffice. Die ersten drei liefert zum Beispiel das Modul [Almanac](https://github.com/Wilkware/Almanac) („Jahreskalender“) mit `IsHoliday`, `IsVacation` und `IsFestive`.
+Das Modul kann an freien Tagen oder bei anderen Anwesenheiten ein anderes Zeitprofil wählen. Dafür lassen sich vier Boolean-Variablen auswählen: Feiertag, Ferien, Festtag und andere Anwesenheiten, zum Beispiel Homeoffice, Krankheit, Kurzurlaub zu Hause oder Überstundenausgleich. Die ersten drei liefert zum Beispiel das Modul [Almanac](https://github.com/Wilkware/Almanac) („Jahreskalender“) mit `IsHoliday`, `IsVacation` und `IsFestive`.
 
 - Steht mindestens eine Variable auf Ja, gilt das erste eingestellte Zeitprofil (Standard: 3), sonst das zweite (Standard: 1).
 - Der Wechsel erfolgt etwa 10 Sekunden nach der letzten Aktualisierung der Variablen, also immer mit den neuen Werten des Tages.
