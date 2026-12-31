@@ -8,7 +8,7 @@ declare(strict_types=1);
 $module = __DIR__ . '/../ThermostatTile';
 $payload = [
     'configured' => true, 'name' => 'Wohnzimmer', 'actual' => 22.8, 'setpoint' => 21.0, 'humidity' => 44,
-    'valve'      => false, 'valveSince' => time() - 5400, 'mode' => 0, 'profile' => 1, 'comfort' => 22.0,
+    'valve'      => false, 'valveSince' => time() - 5400, 'mode' => 0, 'profile' => 1, 'autoProfile' => true, 'comfort' => 22.0,
     'lowering'   => 17.5, 'window' => false, 'holidayEnd' => null,
     'schedule'   => [
         ...array_fill(0, 5, [

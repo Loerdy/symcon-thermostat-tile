@@ -13,6 +13,7 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 **Normale Kachel**
 
 - Isttemperatur, Solltemperatur, Luftfeuchte und Modus
+- Aktives Zeitprofil im Automatikbetrieb
 - Ventil geöffnet oder geschlossen
 - Fenster offen oder geschlossen als Symbol, bei offenem Fenster ist der Ventilzustand blau umrandet
 - Solltemperatur in Schritten von 0,5 °C ändern
@@ -21,7 +22,7 @@ Kachel mit digitaler Anzeige für Homematic IP Wandthermostate mit Schaltausgang
 
 - Zeitpunkt der letzten Ventiländerung
 - Automatik oder Manuell
-- Zeitprofil 1 bis 3
+- Zeitprofil 1 bis 3, mit Hinweis bei eingerichtetem automatischem Wechsel
 - Schnellwahl für Komfort- und Absenktemperatur
 - Wochenplan des aktiven Zeitprofils
 
@@ -49,7 +50,7 @@ Neue Versionen werden in „Modules“ über „Auf Aktualisierung prüfen“ in
 | Anzeigename | Optional. Ohne Eingabe zeigt die Kachel den Namen der Instanz. |
 | Heizgruppe oder Wandthermostat | Liefert Temperaturen, Luftfeuchte, Modus und Zeitprofil. |
 | Ventilzustand | Boolean-Variable `STATE` des Schaltausgangs. An bedeutet geöffnet (stromlos geschlossene Stellantriebe). Ohne Auswahl zeigt die Kachel „Ventil unbekannt“. |
-| Fensterstatus | Optional. Boolean- oder Integer-Variable, `false` oder 0 bedeutet geschlossen, jeder andere Wert offen. |
+| Fensterstatus | Optional. Boolean- oder Integer-Variable, `false` oder 0 bedeutet geschlossen, jeder andere Wert offen. Dient nur zur Anzeige. |
 | Fensterstatus zweites Fenster | Optional. Ist eines der beiden Fenster offen, zeigt die Kachel „offen“. |
 | Automatischer Wechsel des Zeitprofils | Optional. Siehe [Zeitprofil automatisch wechseln](#zeitprofil-automatisch-wechseln). |
 

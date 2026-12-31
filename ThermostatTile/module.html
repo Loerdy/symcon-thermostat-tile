@@ -10,6 +10,7 @@
     valveSince   int|null     Unix-Zeitstempel der letzten Änderung
     mode         int|null     0 = Auto, 1 = Manuell, 2 = Urlaub
     profile      int|null     aktives Zeitprofil
+    autoProfile  bool         true = automatischer Wechsel des Zeitprofils ist eingerichtet
     comfort      float|null   Komforttemperatur
     lowering     float|null   Absenktemperatur
     window       bool|null    true = mindestens ein Fenster offen
@@ -45,6 +46,7 @@
     #name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #lcdStatus { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
     #lcdWindow { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    #lcdMode, #lcdLabel { white-space: nowrap; }
     #digits { flex: 1; min-height: 0; width: 100%; }
     #digits line { stroke: currentColor; stroke-width: 7; stroke-linecap: round; opacity: .06; }
     #digits line.on, #digits circle { opacity: 1; }
@@ -77,6 +79,7 @@
     #more h2 { font-size: 14px; margin: 0 0 6px; }
     .buttons { display: flex; gap: 8px; }
     .buttons button { flex: 1; }
+    #autoProfile { margin-top: 6px; font-size: 14px; }
     dl { margin: 0; }
     dl div { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
     dd { margin: 0; font-weight: 700; }
@@ -119,6 +122,7 @@
     @media (max-height: 259px) and (max-width: 299px) {
         #control, #valve svg { display: none; }
         #lcd { padding: 6px 8px; }
+        #lcdMode, #lcdLabel { font-size: 12px; }
         #valve { font-size: 12px; padding: 4px 6px; }
         #tile { gap: 6px; padding: 0 8px 8px; }
         #main { gap: 6px; }
@@ -177,7 +181,7 @@
         </div></section>
         <section id="profileSection"><h2>Time profile</h2><div class="buttons">
             <button type="button" id="profile1">1</button><button type="button" id="profile2">2</button><button type="button" id="profile3">3</button>
-        </div></section>
+        </div><div id="autoProfile">Automatic profile change active</div></section>
         <section id="quickSection"><h2>Quick selection</h2><div class="buttons">
             <button type="button" id="comfort"></button><button type="button" id="lowering"></button>
         </div></section>
@@ -268,7 +272,9 @@
         el('lcdWindow').toggleAttribute('hidden', !has(data.window));
         el('lcdWindow').setAttribute('aria-label', translate('Window') + ' ' + translate(data.window ? 'open' : 'closed'));
         el('windowIcon').setAttribute('d', data.window ? ICON_WINDOW_OPEN : ICON_WINDOW_CLOSED);
-        el('lcdMode').textContent = mode ? translate(mode) : '';
+        // Zeitprofile wirken nur im Automatikbetrieb
+        const profile = has(data.profile) && !(data.mode > 0) ? translate('Profile') + '\u00a0' + data.profile : null;
+        el('lcdMode').textContent = [mode ? translate(mode) : null, profile].filter(has).join(' · ');
         el('lcdLabel').textContent = label;
         drawDigits(shown);
         el('digits').setAttribute('aria-label', label + ' ' + (has(shown) ? number(shown) + ' °C' : '–'));
@@ -290,6 +296,7 @@
             el(id).disabled = !can.mode;
         });
         el('profileSection').hidden = !can.profile;
+        el('autoProfile').hidden = !data.autoProfile;
         PROFILES.forEach(profile => {
             const button = el('profile' + profile);
             button.setAttribute('aria-label', translate('Time profile') + ' ' + profile);
